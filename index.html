@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Communication Style Check</title>
+<meta name="description" content="A short, anonymous research study on everyday communication styles." />
+<style>
+  :root {
+    --bg: #E8EEEF;
+    --surface: #FFFFFF;
+    --ink: #17262B;
+    --muted: #4F6266;
+    --line: #C4D2D5;
+    --accent: #1D5C63;
+    --accent-ink: #FFFFFF;
+    --selected: #DDEDEB;
+    --focus: #B35F00;
+    --A: #2F7D6D;
+    --B: #3C5A8A;
+    --C: #A9492F;
+    --D: #7A6A2E;
+    --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F191C;
+      --surface: #172529;
+      --ink: #E4EDEE;
+      --muted: #A5B7BA;
+      --line: #34494E;
+      --accent: #6DB5AA;
+      --accent-ink: #0F191C;
+      --selected: #1E3B3E;
+      --focus: #F2B45A;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 1rem/1.6 var(--sans);
+  }
+
+  .app {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 4vw, 2.5rem) 1.25rem 3rem;
+  }
+
+  .screen { display: none; }
+  .screen.is-active { display: block; animation: rise 0.45s ease both; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  h1, h2, h3 {
+    font-family: var(--serif);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); margin: 0.25rem 0 1rem; letter-spacing: -0.01em; }
+  h2 { font-size: 1.2rem; margin: 1.75rem 0 0.5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+
+  p { margin: 0 0 1rem; max-width: 62ch; }
+  .lede { color: var(--muted); font-size: 1.05rem; margin-bottom: 0.25rem; }
+
+  .notes { margin: 0 0 1rem; padding-left: 1.2rem; max-width: 62ch; }
+  .notes li { margin-bottom: 0.4rem; }
+
+  a { color: var(--accent); text-underline-offset: 3px; }
+
+  :focus:not(:focus-visible) { outline: none; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+  /* Consent */
+  .consent {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin: 1.5rem 0 1rem;
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .consent input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.2rem;
+    flex: none;
+    accent-color: var(--accent);
+  }
+  .consent span { line-height: 1.5; }
+
+  /* Buttons */
+  .primary, .ghost {
+    font: inherit;
+    font-weight: 600;
+    min-height: 48px;
+    padding: 0.85rem 1.4rem;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 0;
+  }
+  .primary:hover { filter: brightness(1.08); }
+  .ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+  }
+  .ghost:hover { border-color: var(--accent); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Quiz */
+  .progress {
+    height: 6px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0.5rem 0 1.5rem;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.35s ease;
+  }
+  .step { font-size: 0.9rem; color: var(--muted); margin: 0 0 0.2rem; }
+  .category { font-size: 0.95rem; font-weight: 600; color: var(--accent); margin: 0 0 0.5rem; }
+
+  .options {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.25rem 0 1.75rem;
+  }
+  .option {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: 0.9rem;
+    align-items: start;
+    width: 100%;
+    min-height: 56px;
+    padding: 1rem 1.1rem;
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .option:hover { border-color: var(--accent); }
+  .option.selected {
+    border-color: var(--accent);
+    background: var(--selected);
+  }
+  .mark {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+  }
+  .option.selected .mark {
+    border-color: var(--accent);
+    background: radial-gradient(circle, var(--accent) 45%, transparent 50%);
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Results */
+  .status {
+    border-left: 3px solid var(--accent);
+    padding-left: 0.75rem;
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.25rem 1.25rem 1.1rem;
+    margin: 1rem 0;
+  }
+  .big-name { font-size: clamp(1.5rem, 4vw, 2rem); margin: 0.25rem 0 0.5rem; }
+
+  .bar {
+    display: flex;
+    height: 2.75rem;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 1rem 0 0.9rem;
+    background: var(--line);
+  }
+  .bar span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6rem;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .legend li { display: flex; align-items: center; gap: 0.6rem; }
+  .swatch { width: 0.9rem; height: 0.9rem; border-radius: 4px; flex: none; }
+
+  .cat-list { list-style: none; margin: 0; padding: 0; }
+  .cat-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .cat-list li:first-child { border-top: 0; }
+  .cat-list li span:last-child { font-weight: 600; text-align: right; }
+
+  .tip + .tip {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .tip p { margin-bottom: 0.5rem; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <noscript><p>This check needs JavaScript turned on to run.</p></noscript>
+
+  <!-- Screen 1: Information and consent -->
+  <section id="screen-start" class="screen is-active" aria-labelledby="start-title">
+    <p class="lede">An anonymous research study</p>
+    <h1 id="start-title">How do you tend to communicate?</h1>
+    <p>This check has 15 short, everyday situations. Each one comes with four ways you might respond. None of them is the “correct” answer. Each reflects a different communication style, and you’ll see your own pattern at the end.</p>
+
+    <h2>What we collect</h2>
+    <p>Your 15 answers, a summary of your communication style, the date you finished, and how long the check took. We don’t ask for your name, email address, or any account details.</p>
+
+    <h2>Where it goes</h2>
+    <p>Your answers and summary are stored without identifiers in the researcher’s private spreadsheet. Only the researcher can open it, and the data is used for group-level statistics, not to judge individuals.</p>
+
+    <h2>Good to know</h2>
+    <ul class="notes">
+      <li>Nothing is sent until you finish. You can close this page at any time before then.</li>
+      <li>Your answers aren’t linked to you, so they can’t be withdrawn after you submit.</li>
+      <li>Your results appear on this page as soon as you finish.</li>
+    </ul>
+    <p>Questions? Contact <a id="contact-link" href="#">the researcher</a>.</p>
+
+    <label class="consent" for="consent">
+      <input type="checkbox" id="consent" />
+      <span>I’ve read this information. I’m 18 or older, and I agree that my anonymized responses can be recorded in the researcher’s private database for aggregate analysis.</span>
+    </label>
+    <button id="btn-begin" class="primary" type="button" disabled>Begin the check</button>
+  </section>
+
+  <!-- Screen 2: Scenarios -->
+  <section id="screen-quiz" class="screen" aria-label="Situations">
+    <div class="progress" role="progressbar" aria-label="Progress through the check" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <p class="step" id="step-label"></p>
+    <p class="category" id="category-label"></p>
+    <h2 id="scenario-text" tabindex="-1"></h2>
+    <div class="options" id="options" role="group" aria-labelledby="scenario-text"></div>
+    <div class="nav">
+      <button class="ghost" id="btn-back" type="button">Back</button>
+      <button class="primary" id="btn-next" type="button" disabled>Next</button>
+    </div>
+  </section>
+
+  <!-- Screen 3: Results -->
+  <section id="screen-results" class="screen" aria-labelledby="results-title">
+    <h1 id="results-title" tabindex="-1">Thank you for taking part.</h1>
+    <p class="status" id="submit-status" role="status"></p>
+
+    <div class="card">
+      <p class="lede">Your dominant style</p>
+      <h2 class="big-name" id="dominant-name"></h2>
+      <p id="dominant-desc"></p>
+      <div class="bar" id="style-bar" role="img"></div>
+      <ul class="legend" id="legend"></ul>
+    </div>
+
+    <div class="card">
+      <h2>By situation type</h2>
+      <ul class="cat-list" id="cat-list"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Self-awareness tips</h2>
+      <div id="tips"></div>
+    </div>
+
+    <div class="actions">
+      <button class="ghost" id="btn-download" type="button">Download my results</button>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------
+   CONFIG: the only values you need to change before publishing.
+   APPS_SCRIPT_URL is the Web App URL from Apps Script (ends in /exec).
+   It is not a password, but anyone can see it in the page source.
+   ------------------------------------------------------------------ */
+const CONFIG = {
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby_s6vqnBQXSNXJ51i_-9Pp29kalhnwoHYCzOWETg4J00wrvaDKAq-DpPqo78K-mBafTQ/exec",
+  RESEARCHER_CONTACT: "your-research-email@example.com",
+  APP_VERSION: "1.0"
+};
+
+/* ------------------------------------------------------------------
+   Communication styles (scoring keys are A, B, C, D)
+   ------------------------------------------------------------------ */
+const STYLE_KEYS = ["A", "B", "C", "D"];
+
+const STYLES = {
+  A: {
+    name: "Open & Accommodating",
+    summary: "You lead with goodwill, assume good intent, and make room for other people’s needs. People often find you easy to talk to.",
+    strength: "You build trust quickly and help others feel heard.",
+    blindSpot: "Saying yes can come before you’ve checked your own limits.",
+    tryThis: "Before agreeing to something, pause for one breath and ask yourself whether you actually want to do it."
+  },
+  B: {
+    name: "Observant & Boundary-Focused",
+    summary: "You watch how people act over time and let their behavior guide how much you share. You protect your energy and your privacy.",
+    strength: "You have good judgment about who is consistent and reliable.",
+    blindSpot: "Waiting for proof can come across as guarded to people who are simply warm.",
+    tryThis: "Name what you’re noticing: “I’d like to see how this goes before I commit.”"
+  },
+  C: {
+    name: "Direct & Assertive",
+    summary: "You say what you think and what you need, and you’re comfortable with a little friction if it brings clarity.",
+    strength: "Conversations stay honest, and problems get resolved sooner.",
+    blindSpot: "Directness can land harder than you meant it to, especially with someone who is anxious.",
+    tryThis: "Pair each request with its reason: “I need this, because…”"
+  },
+  D: {
+    name: "Analytical & Strategic",
+    summary: "You think before you respond, weigh likely outcomes, and often plan a few steps ahead in a conversation.",
+    strength: "You stay calm under pressure and rarely get caught off guard.",
+    blindSpot: "People can sense when they’re being managed, which can erode trust even when your intent is good.",
+    tryThis: "Share your reasoning, not just your conclusion, so the other person can follow your thinking."
+  }
+};
+
+const CATEGORIES = [
+  "First impressions & new acquaintances",
+  "Decision pressure & persuasion",
+  "Communication clarity & misunderstandings",
+  "Workplace & social dynamics",
+  "Healthy boundaries & trust"
+];
+
+/* ------------------------------------------------------------------
+   Scenarios. Each has a category index (0-4) and four options in the
+   order A, B, C, D. The page shuffles the display order per session,
+   so letters are never shown and position does not bias answers.
+   ------------------------------------------------------------------ */
+const SCENARIOS = [
+  {
+    category: 0,
+    text: "You met someone at a community event twenty minutes ago. They compliment you warmly, ask a lot of personal questions, and say, “I feel like I’ve known you forever.”",
+    options: [
+      "Enjoy the warmth, and share a few personal things in return.",
+      "Stay friendly, and watch whether they show the same interest in other people over time.",
+      "Thank them, and say you like to get to know people at a more gradual pace.",
+      "Keep things pleasant, and notice how much they reveal before you reveal anything yourself."
+    ]
+  },
+  {
+    category: 0,
+    text: "A new coworker agrees with every opinion you share, repeats your phrases back to you, and says the two of you think exactly alike.",
+    options: [
+      "Feel glad to have found someone so in tune with you.",
+      "Enjoy the rapport, but wait to see whether they ever disagree with anyone, including you.",
+      "Say you’d like to hear a different view sometimes, because agreement alone doesn’t help you think.",
+      "Keep your real views in reserve until you understand what they care about most."
+    ]
+  },
+  {
+    category: 0,
+    text: "A member of your running club has been very welcoming. Two weeks in, they ask you to introduce them to your friends and to join their side project right away.",
+    options: [
+      "Introduce them. People who feel welcome usually want to belong.",
+      "Offer to introduce them to one friend, and see how they treat people in the group first.",
+      "Tell them you’d like more time before taking on anything new.",
+      "Ask what they hope to get from the project, so you can judge whether it’s a good fit for you."
+    ]
+  },
+  {
+    category: 1,
+    text: "A salesperson tells you the sofa you like is on sale until today only, and asks you to decide before you leave. You had planned to compare prices first.",
+    options: [
+      "Thank them, and ask for help finding the best choice within the time you have.",
+      "Say you’ll decide after comparing, and ask whether the sale really ends today.",
+      "Tell them you don’t make decisions under time pressure, and you’ll come back if it’s still available.",
+      "Ask how the sale price compares with the regular price, and check it against other stores before deciding."
+    ]
+  },
+  {
+    category: 1,
+    text: "A coworker says, “Everyone on the team already agreed to this. You’re the only one holding it up.” You haven’t seen any such agreement.",
+    options: [
+      "Say you want to be a team player, and ask what the others decided.",
+      "Ask to see the agreement, or hear directly from the team, before you say yes.",
+      "Say you haven’t seen that agreement and won’t sign off until you do.",
+      "Ask a teammate privately whether the group really agreed, and weigh their answer before you respond."
+    ]
+  },
+  {
+    category: 1,
+    text: "Your sister asks you to watch her kids on the one weekend you planned to rest. She says, “I thought you’d be the one person who’d help me this time.”",
+    options: [
+      "Offer to help for part of the weekend, since she clearly needs support.",
+      "Say you’re tired, and ask what the most important part of the help is so you can judge what’s realistic.",
+      "Tell her you can’t do the whole weekend, and suggest a specific alternative.",
+      "Ask what she’s already tried, so you can work out an option that suits both of you."
+    ]
+  },
+  {
+    category: 2,
+    text: "You suggest moving Friday’s dinner to Saturday. A friend replies, “Fine.” and nothing else.",
+    options: [
+      "Take it at face value, and say you’ll confirm the new time.",
+      "Notice the short reply, and ask gently whether Saturday really works for them.",
+      "Say, “Just checking: does that work or not? A yes or no is fine.”",
+      "Suggest two specific times, so a clear choice is easy to make."
+    ]
+  },
+  {
+    category: 2,
+    text: "In a group chat, someone replies to your scheduling question with, “Sounds like you’re blaming me again.” You only asked about the calendar.",
+    options: [
+      "Reassure them that you weren’t blaming anyone, and keep things relaxed.",
+      "Wait to see whether the tone shifts, and clarify only if it’s needed.",
+      "Say clearly that you were only asking about the schedule, and that you weren’t blaming anyone.",
+      "Restate your question in one line, so the thread stops getting tangled."
+    ]
+  },
+  {
+    category: 2,
+    text: "Your manager emails: “We should talk about your recent work soon.” There are no other details.",
+    options: [
+      "Reply warmly, ask what time suits them, and assume it’s a routine check-in.",
+      "Ask for a short note on what they’d like to discuss, so you can prepare without guessing.",
+      "Reply, “Happy to talk. Is there something specific you’re concerned about?”",
+      "Review your recent projects and list the likely topics before replying, so you can answer with facts."
+    ]
+  },
+  {
+    category: 3,
+    text: "In a meeting, a colleague presents your idea as their own, and your manager praises them for it.",
+    options: [
+      "Stay gracious in the meeting, and later talk privately about collaborating better.",
+      "Note the details, and look for a chance to show your contribution through the normal process.",
+      "Say in the meeting, “That was my proposal, and I’d like it to be credited to me.”",
+      "Send a short follow-up that sets out your original idea and its dates, so the record is clear."
+    ]
+  },
+  {
+    category: 3,
+    text: "A team lead keeps adding tasks to your list after meetings, saying, “You’re the only one who can do this well.”",
+    options: [
+      "Take on the extra work for now, since they clearly trust you.",
+      "Track how much you’ve taken on, and see whether the pattern continues before you respond.",
+      "Say your list is full, and ask which task should give way.",
+      "Bring a list of your current work to your next one-to-one, and ask them to help you set priorities."
+    ]
+  },
+  {
+    category: 3,
+    text: "At a family dinner, a relative keeps changing the subject whenever you raise a concern about the holiday plans.",
+    options: [
+      "Gently ask whether you can finish your point, and make room for their side too.",
+      "Let it go for now, and come back to it when the mood is calmer.",
+      "Say, “I’d like to finish what I was saying before we move on.”",
+      "Suggest a separate conversation with a short agenda, so the issue gets proper attention."
+    ]
+  },
+  {
+    category: 4,
+    text: "A friend tells you a private detail about someone else, then says, “You can tell me anything. It stays between us.”",
+    options: [
+      "Listen warmly, and share something personal of your own to keep the friendship close.",
+      "Listen, but notice how they handle other people’s secrets before deciding how much to share.",
+      "Say you don’t pass on other people’s private details, and that you’d rather not hear them.",
+      "Keep the conversation general, and remember how they handle sensitive information from now on."
+    ]
+  },
+  {
+    category: 4,
+    text: "A close friend has borrowed money from you twice and hasn’t repaid it. Now they ask again, saying, “You know I’d do it for you.”",
+    options: [
+      "Lend a smaller amount, since the friendship matters more than the money.",
+      "Ask what the money is for, and decide based on whether the earlier loans were repaid.",
+      "Say no for now, and tell them clearly that the earlier loans need to be repaid first.",
+      "Propose a clear repayment schedule before lending anything."
+    ]
+  },
+  {
+    category: 4,
+    text: "A person you trust starts asking to check your phone “just to be sure” you’re okay. They say that if you have nothing to hide, you shouldn’t mind.",
+    options: [
+      "Say you know they care, and explain why you’d prefer not to share your phone.",
+      "Notice whether this is a one-time worry or a pattern, and set a clear limit if it continues.",
+      "Say no clearly: “I won’t share my phone, and I’m not going to keep discussing it.”",
+      "Ask what’s behind the worry, so you can address the real concern instead of the phone."
+    ]
+  }
+];
+
+const TOTAL = SCENARIOS.length;
+
+/* ------------------------------------------------------------------
+   Session state (in memory only; nothing is stored in the browser)
+   ------------------------------------------------------------------ */
+const state = {
+  step: 0,
+  answers: [],
+  displayOrders: [],
+  startedAt: 0,
+  profile: null,
+  submitted: false
+};
+
+const $ = (id) => document.getElementById(id);
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach((el) => {
+    el.classList.toggle("is-active", el.id === id);
+  });
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function shuffle(list) {
+  const items = list.slice();
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+/* ------------------------------------------------------------------
+   Scoring
+   Each answer adds one point to a style. The dominant style has the
+   most points. Ties produce a blend rather than a forced single label.
+   Each category is scored separately using its own answers.
+   ------------------------------------------------------------------ */
+function countStyles(letters) {
+  const counts = { A: 0, B: 0, C: 0, D: 0 };
+  letters.forEach((letter) => { counts[letter] += 1; });
+  return counts;
+}
+
+function topStyles(counts) {
+  const max = Math.max(...STYLE_KEYS.map((key) => counts[key]));
+  return STYLE_KEYS.filter((key) => counts[key] === max);
+}
+
+function describeTop(top) {
+  if (top.length === 1) return STYLES[top[0]].name;
+  if (top.length === 2) return `Blend of ${STYLES[top[0]].name} and ${STYLES[top[1]].name}`;
+  return "Balanced across several styles";
+}
+
+function categoryLabel(top) {
+  return top.length === 1 ? STYLES[top[0]].name : "Mixed";
+}
+
+function buildProfile(answers) {
+  const counts = countStyles(answers);
+  const categories = CATEGORIES.map((name, index) => {
+    const letters = answers.filter((_, i) => SCENARIOS[i].category === index);
+    return { name, top: topStyles(countStyles(letters)) };
+  });
+  return { counts, top: topStyles(counts), categories };
+}
+
+/* ------------------------------------------------------------------
+   Quiz flow
+   ------------------------------------------------------------------ */
+function startQuiz() {
+  if (!$("consent").checked) return;
+  state.step = 0;
+  state.answers = new Array(TOTAL).fill(null);
+  state.displayOrders = SCENARIOS.map(() => shuffle([0, 1, 2, 3]));
+  state.startedAt = Date.now();
+  showScreen("screen-quiz");
+  renderStep();
+}
+
+function renderStep() {
+  const scenario = SCENARIOS[state.step];
+  const current = state.answers[state.step];
+  const container = $("options");
+  container.innerHTML = "";
+
+  state.displayOrders[state.step].forEach((styleIndex) => {
+    const letter = STYLE_KEYS[styleIndex];
+    const selected = current === letter;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "option";
+    button.dataset.style = letter;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+
+    const mark = document.createElement("span");
+    mark.className = "mark";
+    mark.setAttribute("aria-hidden", "true");
+
+    const text = document.createElement("span");
+    text.textContent = scenario.options[styleIndex];
+
+    button.append(mark, text);
+    button.addEventListener("click", () => selectOption(letter));
+    container.appendChild(button);
+  });
+
+  $("step-label").textContent = `Situation ${state.step + 1} of ${TOTAL}`;
+  $("category-label").textContent = CATEGORIES[scenario.category];
+  $("scenario-text").textContent = scenario.text;
+  $("progress-fill").style.width = `${(state.step / TOTAL) * 100}%`;
+  document.querySelector("#screen-quiz .progress").setAttribute("aria-valuenow", String(state.step));
+  $("btn-back").disabled = state.step === 0;
+  $("btn-next").disabled = current === null;
+  $("btn-next").textContent = state.step === TOTAL - 1 ? "See my results" : "Next";
+  $("scenario-text").focus();
+}
+
+function selectOption(letter) {
+  state.answers[state.step] = letter;
+  document.querySelectorAll("#options .option").forEach((button) => {
+    const selected = button.dataset.style === letter;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  $("btn-next").disabled = false;
+}
+
+function goNext() {
+  if (state.answers[state.step] === null) return;
+  if (state.step < TOTAL - 1) {
+    state.step += 1;
+    renderStep();
+  } else {
+    finishQuiz();
+  }
+}
+
+function goBack() {
+  if (state.step === 0) return;
+  state.step -= 1;
+  renderStep();
+}
+
+function finishQuiz() {
+  if (state.submitted) return;
+  state.submitted = true;
+  state.profile = buildProfile(state.answers);
+  renderResults(state.profile);
+  showScreen("screen-results");
+  $("results-title").focus();
+  submitResponses();
+}
+
+/* ------------------------------------------------------------------
+   Results (shown to the participant only)
+   ------------------------------------------------------------------ */
+function renderResults(profile) {
+  const { counts, top, categories } = profile;
+
+  $("dominant-name").textContent = describeTop(top);
+  $("dominant-desc").textContent = top.length === 1
+    ? STYLES[top[0]].summary
+    : "Your answers spread across more than one style. Your strongest patterns are described below.";
+
+  const bar = $("style-bar");
+  const legend = $("legend");
+  bar.innerHTML = "";
+  legend.innerHTML = "";
+  const countParts = [];
+
+  STYLE_KEYS.forEach((key) => {
+    const n = counts[key];
+    countParts.push(`${STYLES[key].name}: ${n}`);
+
+    const item = document.createElement("li");
+    const swatch = document.createElement("span");
+    swatch.className = "swatch";
+    swatch.style.background = `var(--${key})`;
+    const label = document.createElement("span");
+    label.textContent = `${STYLES[key].name}: ${n} of ${TOTAL}`;
+    item.append(swatch, label);
+    legend.appendChild(item);
+
+    if (n > 0) {
+      const segment = document.createElement("span");
+      segment.style.background = `var(--${key})`;
+      segment.style.flex = `${n} 1 0`;
+      segment.textContent = String(n);
+      bar.appendChild(segment);
+    }
+  });
+  bar.setAttribute("aria-label", `Answer counts: ${countParts.join(", ")}`);
+
+  const catList = $("cat-list");
+  catList.innerHTML = "";
+  categories.forEach((category) => {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = category.name;
+    const style = document.createElement("span");
+    style.textContent = categoryLabel(category.top);
+    item.append(name, style);
+    catList.appendChild(item);
+  });
+
+  const tips = $("tips");
+  tips.innerHTML = "";
+  top.forEach((key) => {
+    const info = STYLES[key];
+    const block = document.createElement("div");
+    block.className = "tip";
+
+    const heading = document.createElement("h3");
+    heading.textContent = info.name;
+    block.appendChild(heading);
+
+    [
+      ["Strength", info.strength],
+      ["Possible blind spot", info.blindSpot],
+      ["Try this", info.tryThis]
+    ].forEach(([label, text]) => {
+      const paragraph = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = `${label}. `;
+      paragraph.append(strong, text);
+      block.appendChild(paragraph);
+    });
+
+    tips.appendChild(block);
+  });
+}
+
+function downloadResults() {
+  const profile = state.profile;
+  if (!profile) return;
+
+  const lines = [
+    "Communication Style Check: your results",
+    "",
+    `Dominant style: ${describeTop(profile.top)}`,
+    "",
+    "Answer counts:",
+    ...STYLE_KEYS.map((key) => `  ${STYLES[key].name}: ${profile.counts[key]} of ${TOTAL}`),
+    "",
+    "By situation type:",
+    ...profile.categories.map((category) => `  ${category.name}: ${categoryLabel(category.top)}`),
+    "",
+    "These results describe patterns in how you responded. They are not a judgment of who you are."
+  ];
+
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "communication-style-results.txt";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ------------------------------------------------------------------
+   Anonymized submission to the researcher's Apps Script endpoint.
+   Only answer letters and coarse metadata are sent. No name, email,
+   or account data. The server recalculates all summary values.
+   ------------------------------------------------------------------ */
+function isConfigured() {
+  return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(CONFIG.APPS_SCRIPT_URL);
+}
+
+function makeSessionId() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  return "s-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+async function submitResponses() {
+  const status = $("submit-status");
+
+  if (!isConfigured()) {
+    status.textContent = "Your answers weren’t sent because this study isn’t connected to its data store yet. Your results are shown above.";
+    return;
+  }
+
+  status.textContent = "Sending your anonymized answers…";
+
+  const payload = {
+    sessionId: makeSessionId(),
+    appVersion: CONFIG.APP_VERSION,
+    submittedDate: new Date().toISOString().slice(0, 10),
+    durationSeconds: Math.round((Date.now() - state.startedAt) / 1000),
+    answers: state.answers.join("")
+  };
+
+  try {
+    // "no-cors" lets the browser send the request to Apps Script without a
+    // preflight. The response can't be read in this mode, so the page
+    // confirms only that the request was sent.
+    await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    status.textContent = "Your anonymized answers were sent. Thank you.";
+  } catch (error) {
+    status.textContent = "We couldn’t send your answers just now. Your results are still shown here, and you can download them.";
+  }
+}
+
+/* ------------------------------------------------------------------
+   Setup
+   ------------------------------------------------------------------ */
+function init() {
+  $("contact-link").href = `mailto:${CONFIG.RESEARCHER_CONTACT}`;
+
+  $("consent").addEventListener("change", (event) => {
+    $("btn-begin").disabled = !event.target.checked;
+  });
+  $("btn-begin").addEventListener("click", startQuiz);
+  $("btn-back").addEventListener("click", goBack);
+  $("btn-next").addEventListener("click", goNext);
+  $("btn-download").addEventListener("click", downloadResults);
+}
+
+init();
+</script>
+</body>
+</html>
